@@ -14,3 +14,7 @@ htmlcov/
 checkpoint*.json
 dist/
 build/
+
+# Generated Assignment 4 release artifacts
+*.sbom.json
+*.sigstore.json
