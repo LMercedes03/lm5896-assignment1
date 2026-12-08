@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import requests
 
-import main
+from rekor_monitor import cli as main
 
 
 def checkpoint(tree_id=7, size=10, root="a" * 64):

@@ -7,7 +7,7 @@ For a code change, open a pull request and link the related issue. Keep changes 
 ```sh
 poetry run ruff format --check .
 poetry run ruff check .
-poetry run mypy main.py merkle_proof.py util.py
-poetry run bandit -r . -c pyproject.toml
+poetry run mypy src/rekor_monitor main.py
+poetry run bandit -r src main.py -c pyproject.toml
 poetry run pytest
 ```

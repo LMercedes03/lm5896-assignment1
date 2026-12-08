@@ -1,14 +1,36 @@
-[tool.poetry]
-name = "lm5896-assignment1"
-version = "0.2.0"
+[project]
+name = "lm5896-rekor-monitor"
+version = "0.3.0"
 description = "Rekor artifact inclusion and checkpoint consistency verifier"
-authors = ["Leonard Mercedes"]
-package-mode = false
+authors = [{ name = "Leonard Mercedes", email = "lm5896@nyu.edu" }]
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11,<4.0"
+keywords = ["rekor", "sigstore", "transparency-log", "security"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Education",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Security",
+]
+dependencies = [
+    "requests>=2.34.2,<3.0.0",
+    "cryptography>=50.0.2,<51.0.0",
+]
 
-[tool.poetry.dependencies]
-python = ">=3.11,<4.0"
-requests = "^2.34.2"
-cryptography = "^50.0.2"
+[project.urls]
+Repository = "https://github.com/LMercedes03/lm5896-assignment1"
+Issues = "https://github.com/LMercedes03/lm5896-assignment1/issues"
+
+[project.scripts]
+rekor-monitor = "rekor_monitor.cli:main"
+
+[tool.poetry]
+packages = [{ include = "rekor_monitor", from = "src" }]
+exclude = ["artifact.md", "artifact.bundle", "scripts", ".tools"]
+include = [{ path = "tests", format = "sdist" }]
 
 [tool.poetry.group.dev.dependencies]
 ruff = "^0.17.1"
@@ -19,6 +41,11 @@ pytest-cov = "^7.1.0"
 pre-commit = "^4.7.0"
 radon = "^6.0.1"
 types-requests = "*"
+cyclonedx-bom = "^9.0.2"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
 
 [tool.ruff]
 target-version = "py311"
@@ -30,13 +57,12 @@ select = ["E", "F", "I"]
 
 [tool.mypy]
 python_version = "3.11"
-files = ["main.py", "merkle_proof.py", "util.py"]
+files = ["src/rekor_monitor", "main.py"]
 warn_unused_ignores = true
 
 [tool.bandit]
-exclude_dirs = ["tests"]
+exclude_dirs = ["tests", ".tools", ".venv"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
-addopts = "--cov=main --cov=merkle_proof --cov=util --cov-report=term-missing --cov-fail-under=75"
+addopts = "--cov=rekor_monitor --cov-report=term-missing --cov-fail-under=75"
