@@ -1,5 +1,9 @@
 # Rekor monitor
 
+[![Build status](https://github.com/LMercedes03/lm5896-assignment1/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LMercedes03/lm5896-assignment1/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/LMercedes03/lm5896-assignment1/badge)](https://scorecard.dev/viewer/?uri=github.com/LMercedes03/lm5896-assignment1)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17994/badge)](https://www.bestpractices.dev/projects/17994)
+
 This is my CS-GY 9223 Rekor monitor project. It checks an artifact's signature and Rekor inclusion proof, fetches a log checkpoint, and compares an older checkpoint with a newer one.
 
 ## Install
@@ -58,31 +62,30 @@ poetry build
 
 Generated packages are saved in `dist/`, which is ignored by Git. Before publishing, install the wheel in a fresh virtual environment and run `rekor-monitor --help` and a checkpoint fetch from outside the source checkout. Confirm that `pip check` passes and that development tools are not installed.
 
+## GitHub Actions
+
+CI runs on pull requests targeting `main` and on pushes to `main`. It checks formatting, lint, Python security issues, secrets, and tests. Tests must reach at least 75% coverage, and the XML coverage report is saved with the workflow run.
+
+To make a release, update the version in `pyproject.toml`, merge the change into `main`, then push a matching tag such as `v0.3.1`. The CD workflow builds the wheel and source distribution, generates a CycloneDX SBOM from a separate environment containing the installed wheel and its runtime dependencies, and creates a GitHub SBOM attestation for the wheel. The packages, SBOM, and attestation bundle are uploaded to the workflow run and the GitHub release.
+
+OpenSSF Scorecard runs after pushes to `main` and weekly. Its published results update the Scorecard badge above.
+
 ## SBOM and release verification
 
-Generate a CycloneDX JSON SBOM from the fresh environment containing the installed wheel and its runtime dependencies. For example, in Windows Git Bash:
+Download the wheel from a GitHub release and verify its SBOM attestation:
 
 ```sh
-poetry run cyclonedx-py environment .tools/wheel-test/Scripts/python.exe --output-reproducible --output-file dist/lm5896_rekor_monitor-0.3.0.sbom.json
+gh attestation verify lm5896_rekor_monitor-0.3.1-py3-none-any.whl \
+  --repo LMercedes03/lm5896-assignment1 \
+  --signer-workflow LMercedes03/lm5896-assignment1/.github/workflows/cd.yml \
+  --predicate-type https://cyclonedx.org/bom
 ```
 
-Create an attestation with the SBOM as the predicate and the wheel as its subject:
-
-```sh
-cosign attest-blob --type cyclonedx --predicate dist/lm5896_rekor_monitor-0.3.0.sbom.json --bundle dist/lm5896_rekor_monitor-0.3.0.sigstore.json dist/lm5896_rekor_monitor-0.3.0-py3-none-any.whl
-```
-
-Verify the attestation against the exact wheel, using the identity selected during signing:
-
-```sh
-cosign verify-blob-attestation --type cyclonedx --bundle dist/lm5896_rekor_monitor-0.3.0.sigstore.json --certificate-identity lm5896@nyu.edu --certificate-oidc-issuer https://accounts.google.com dist/lm5896_rekor_monitor-0.3.0-py3-none-any.whl
-```
-
-The matching GitHub release contains the wheel, SBOM, and verification bundle. The wheel and SBOM are generated release files and are not committed to the source repository.
+The automated release uses the GitHub workflow's signing identity. The matching release contains the wheel, source distribution, SBOM, and verification bundle. These generated files are not committed to the source repository.
 
 ## Verification limits
 
-The monitor's signature check uses the public key in the certificate returned with the log entry. It does not validate that certificate's trust chain or a signed Rekor checkpoint. This limitation concerns the monitor itself; Cosign separately verifies the release attestation.
+The monitor's signature check uses the public key in the certificate returned with the log entry. It does not validate that certificate's trust chain or a signed Rekor checkpoint. Release attestations are verified separately with GitHub CLI.
 
 ## License
 
