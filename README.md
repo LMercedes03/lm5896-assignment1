@@ -66,7 +66,7 @@ Generated packages are saved in `dist/`, which is ignored by Git. Before publish
 
 CI runs on pull requests targeting `main` and on pushes to `main`. It checks formatting, lint, Python security issues, secrets, and tests. Tests must reach at least 75% coverage, and the XML coverage report is saved with the workflow run.
 
-To make a release, update the version in `pyproject.toml`, merge the change into `main`, then push a matching tag such as `v0.3.1`. The CD workflow builds the wheel and source distribution, generates a CycloneDX SBOM from a separate environment containing the installed wheel and its runtime dependencies, and creates a GitHub SBOM attestation for the wheel. The packages, SBOM, and attestation bundle are uploaded to the workflow run and the GitHub release.
+To make a release, update the version in `pyproject.toml`, merge the change into `main`, then push a matching tag such as `v0.3.2`. The CD workflow builds the wheel and source distribution, generates a CycloneDX SBOM from a separate environment containing the installed wheel and its runtime dependencies, and creates a GitHub SBOM attestation for the wheel. The packages, SBOM, and attestation bundle are uploaded to the workflow run and the GitHub release.
 
 OpenSSF Scorecard runs after pushes to `main` and weekly. Its published results update the Scorecard badge above.
 
@@ -75,7 +75,7 @@ OpenSSF Scorecard runs after pushes to `main` and weekly. Its published results 
 Download the wheel from a GitHub release and verify its SBOM attestation:
 
 ```sh
-gh attestation verify lm5896_rekor_monitor-0.3.1-py3-none-any.whl \
+gh attestation verify lm5896_rekor_monitor-0.3.2-py3-none-any.whl \
   --repo LMercedes03/lm5896-assignment1 \
   --signer-workflow LMercedes03/lm5896-assignment1/.github/workflows/cd.yml \
   --predicate-type https://cyclonedx.org/bom

@@ -60,7 +60,6 @@ jobs:
           python -m pip --python .tools/sbom-env install dist/*.whl
           python -m pip --python .tools/sbom-env check
           poetry run cyclonedx-py environment .tools/sbom-env/bin/python \
-            --output-reproducible \
             --output-file "dist/lm5896_rekor_monitor-${VERSION}.sbom.json"
 
       - name: Attest wheel with its SBOM
