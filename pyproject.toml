@@ -1,6 +1,6 @@
 [project]
 name = "lm5896-rekor-monitor"
-version = "0.3.1"
+version = "0.3.2"
 description = "Rekor artifact inclusion and checkpoint consistency verifier"
 authors = [{ name = "Leonard Mercedes", email = "lm5896@nyu.edu" }]
 readme = "README.md"
